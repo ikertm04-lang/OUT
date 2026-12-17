@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function hasParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'city', 'lat', 'lon',
+        'morningReminderEnabled', 'morningReminderTime', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'city', 'lat', 'lon',
+        'morningReminderEnabled', 'morningReminderTime', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 100 &&
+      data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+      data.lon is number && data.lon >= -180 && data.lon <= 180 &&
+      data.morningReminderEnabled is bool &&
+      data.morningReminderTime is string && data.morningReminderTime.size() == 5 &&
+      data.morningReminderTime.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidGarment(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'name', 'category', 'subCategory', 'primaryColor', 'primaryColorHex',
+        'styles', 'weatherSuitability', 'tempMinC', 'tempMaxC', 'rainSafe',
+        'formality', 'fabricFeel', 'notes', 'frontImage', 'backImage',
+        'wearCount', 'lastWornAt', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'name', 'category', 'subCategory', 'primaryColor', 'primaryColorHex',
+        'styles', 'weatherSuitability', 'tempMinC', 'tempMaxC', 'rainSafe',
+        'formality', 'fabricFeel', 'notes', 'frontImage', 'backImage',
+        'wearCount', 'lastWornAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.category in ['top', 'bottom', 'outerwear', 'footwear', 'onepiece', 'accessory'] &&
+      data.subCategory is string && data.subCategory.size() >= 1 && data.subCategory.size() <= 60 &&
+      data.primaryColor is string && data.primaryColor.size() >= 1 && data.primaryColor.size() <= 40 &&
+      data.primaryColorHex is string && data.primaryColorHex.size() == 7 &&
+      data.primaryColorHex.matches('^#[0-9A-Fa-f]{6}$') &&
+      data.styles is list && data.styles.size() >= 1 && data.styles.size() <= 8 &&
+      data.styles[0] is string && data.styles[0].size() <= 40 &&
+      data.weatherSuitability in ['cold', 'mild', 'warm', 'all-season'] &&
+      data.tempMinC is number && data.tempMinC >= -40 && data.tempMinC <= 50 &&
+      data.tempMaxC is number && data.tempMaxC >= -30 && data.tempMaxC <= 60 &&
+      data.rainSafe is bool &&
+      data.formality in ['casual', 'smart-casual', 'formal', 'sport'] &&
+      data.fabricFeel is string && data.fabricFeel.size() >= 1 && data.fabricFeel.size() <= 80 &&
+      data.notes is string && data.notes.size() <= 400 &&
+      data.frontImage is string && data.frontImage.size() >= 1 && data.frontImage.size() <= 200000 &&
+      data.backImage is string && data.backImage.size() <= 200000 &&
+      data.wearCount is number && data.wearCount >= 0 && data.wearCount <= 10000 &&
+      data.lastWornAt is string && data.lastWornAt.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOutfitLog(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'title', 'occasion', 'itemIds', 'whyItWorks', 'wornDate', 'weatherTempC', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'title', 'occasion', 'itemIds', 'whyItWorks', 'wornDate', 'weatherTempC', 'createdAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 80 &&
+      data.itemIds is list && data.itemIds.size() >= 1 && data.itemIds.size() <= 10 &&
+      data.itemIds[0] is string && data.itemIds[0].size() <= 128 &&
+      data.whyItWorks is string && data.whyItWorks.size() <= 600 &&
+      data.wornDate is string && data.wornDate.size() >= 4 && data.wornDate.size() <= 20 &&
+      data.weatherTempC is number && data.weatherTempC >= -50 && data.weatherTempC <= 60 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidStyleProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'archetypeTitle', 'summary', 'dominantPalette',
+        'bestCombinations', 'wardrobeGaps', 'closetCountAtAnalysis', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'archetypeTitle', 'summary', 'dominantPalette',
+        'bestCombinations', 'wardrobeGaps', 'closetCountAtAnalysis', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.archetypeTitle is string && data.archetypeTitle.size() >= 1 && data.archetypeTitle.size() <= 120 &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1200 &&
+      data.dominantPalette is list && data.dominantPalette.size() >= 1 && data.dominantPalette.size() <= 8 &&
+      data.dominantPalette[0] is map &&
+      data.bestCombinations is list && data.bestCombinations.size() >= 1 && data.bestCombinations.size() <= 6 &&
+      data.bestCombinations[0] is map &&
+      data.wardrobeGaps is list && data.wardrobeGaps.size() >= 1 && data.wardrobeGaps.size() <= 6 &&
+      data.wardrobeGaps[0] is map &&
+      data.closetCountAtAnalysis is number && data.closetCountAtAnalysis >= 0 && data.closetCountAtAnalysis <= 10000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // User Root Profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'lat', 'lon', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['morningReminderEnabled', 'morningReminderTime', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Digital Closet Garments
+      match /garments/{garmentId} {
+        allow get: if isValidId(userId) && isValidId(garmentId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(garmentId) && isOwner(userId) &&
+          isValidGarment(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentUser(userId);
+        allow update: if isValidId(userId) && isValidId(garmentId) && isOwner(userId) &&
+          isValidGarment(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'subCategory', 'primaryColor', 'primaryColorHex',
+              'styles', 'weatherSuitability', 'tempMinC', 'tempMaxC', 'rainSafe',
+              'formality', 'fabricFeel', 'notes', 'frontImage', 'backImage', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['wearCount', 'lastWornAt', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(garmentId) && isOwner(userId);
+      }
+
+      // Worn Outfit History Logs
+      match /outfitLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId) && isOwner(userId) &&
+          isValidOutfitLog(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          hasParentUser(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      // Style DNA & Wardrobe Gap Analysis
+      match /styleProfiles/{profileId} {
+        allow get: if isValidId(userId) && isValidId(profileId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(profileId) && isOwner(userId) &&
+          isValidStyleProfile(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentUser(userId);
+        allow update: if isValidId(userId) && isValidId(profileId) && isOwner(userId) &&
+          isValidStyleProfile(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'archetypeTitle', 'summary', 'dominantPalette',
+            'bestCombinations', 'wardrobeGaps', 'closetCountAtAnalysis', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(profileId) && isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private wardrobe owner preferences, location for weather, and morning reminder settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "morningReminderEnabled": {
+          "type": "boolean"
+        },
+        "morningReminderTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "city", "lat", "lon", "morningReminderEnabled", "morningReminderTime", "createdAt", "updatedAt"]
+    },
+    "Garment": {
+      "title": "Garment",
+      "description": "A digital closet garment with dual front/back cutouts and AI-recognized fashion attributes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["top", "bottom", "outerwear", "footwear", "onepiece", "accessory"]
+        },
+        "subCategory": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "primaryColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "primaryColorHex": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "styles": {
+          "type": "array",
+          "description": "Up to 8 style tags describing the garment."
+        },
+        "weatherSuitability": {
+          "type": "string",
+          "enum": ["cold", "mild", "warm", "all-season"]
+        },
+        "tempMinC": {
+          "type": "number"
+        },
+        "tempMaxC": {
+          "type": "number"
+        },
+        "rainSafe": {
+          "type": "boolean"
+        },
+        "formality": {
+          "type": "string",
+          "enum": ["casual", "smart-casual", "formal", "sport"]
+        },
+        "fabricFeel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "frontImage": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "backImage": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "wearCount": {
+          "type": "number"
+        },
+        "lastWornAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "category", "subCategory", "primaryColor", "primaryColorHex", "styles", "weatherSuitability", "tempMinC", "tempMaxC", "rainSafe", "formality", "fabricFeel", "notes", "frontImage", "backImage", "wearCount", "lastWornAt", "createdAt", "updatedAt"]
+    },
+    "OutfitLog": {
+      "title": "OutfitLog",
+      "description": "Worn outfit history entry to avoid repeating combinations.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "occasion": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "itemIds": {
+          "type": "array",
+          "description": "Garment IDs included in this worn outfit."
+        },
+        "whyItWorks": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "wornDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "weatherTempC": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "title", "occasion", "itemIds", "whyItWorks", "wornDate", "weatherTempC", "createdAt"]
+    },
+    "StyleProfile": {
+      "title": "StyleProfile",
+      "description": "AI-analyzed wardrobe style profile and missing piece recommendations.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "archetypeTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "dominantPalette": {
+          "type": "array",
+          "description": "Top colors in the closet."
+        },
+        "bestCombinations": {
+          "type": "array",
+          "description": "Best combination formulas."
+        },
+        "wardrobeGaps": {
+          "type": "array",
+          "description": "Recommended missing garments that unlock new outfits."
+        },
+        "closetCountAtAnalysis": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "archetypeTitle", "summary", "dominantPalette", "bestCombinations", "wardrobeGaps", "closetCountAtAnalysis", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user settings and preferences."
+    },
+    "/users/{userId}/garments/{garmentId}": {
+      "schema": { "$ref": "#/entities/Garment" },
+      "description": "User's digital closet garments with front and back views."
+    },
+    "/users/{userId}/outfitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/OutfitLog" },
+      "description": "History of worn outfits for rotation tracking."
+    },
+    "/users/{userId}/styleProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/StyleProfile" },
+      "description": "Analyzed personal style DNA and wardrobe gap recommendations."
+    }
+  }
+}

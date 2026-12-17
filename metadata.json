@@ -1,0 +1,6 @@
+{
+  "name": "OUT",
+  "description": "Tu clóset digital con estilista integrado: captura prendas frente y atrás, analiza tu estilo, consulta el clima y tendencias diarias, y arma 3 outfits cada día con tu propia ropa.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
